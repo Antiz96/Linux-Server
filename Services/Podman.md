@@ -83,7 +83,7 @@ systemctl --user enable --now podman-restart.service
 ### Quadlet (containers running as systemd services) and podman auto-update
 
 Thanks to the built-in Quadlet integration, one can run podman containers as systemd services.  
-This has multiple avantages such standardizing the way to run services through containers, monitoring them as standard systemd services, journalisation of container logs in `journalctl`, etc... It also enables the usage of the podman `auto-update` feature (more on this later in this chapter).
+This has multiple advantages, such as standardizing the way to run services through containers, monitoring them as standard systemd services, journalisation of container logs in `journalctl`, etc... It also enables the usage of the podman `auto-update` feature (more on this later in this chapter).
 
 To run a containers via quadlet, one can define their containers parameters in quadlet service files, as documented [here](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html).  
 Although, a convenient tool called [podlet](https://github.com/containers/podlet) allows to automatically generate quadlet files for running containers, so you can run your container "normally" with `podman run` and then:
