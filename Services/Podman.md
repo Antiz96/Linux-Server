@@ -80,22 +80,50 @@ Note that this is not needed with Qualdet (see next section).
 systemctl --user enable --now podman-restart.service
 ```
 
-### Qualdter (containers running as systemd services) and podman auto-update
+### Quadlet (containers running as systemd services) and podman auto-update
 
-To enable the auto-update support for a container, add `--label io.containers.autoupdate=registry` to its `podman run` command.
+Thanks to the built-in Quadlet integration, one can run podman containers as systemd services.  
+This has multiple advantages, such as standardizing the way to run services through containers, monitoring them as standard systemd services, journalisation of container logs in `journalctl`, etc... It also enables the usage of the podman `auto-update` feature (more on this later in this chapter).
 
-Once the container is running, generate a quadlet / systemd service file for it via `podlet` (`sudo pacman -S podlet`) and start it:
+To run a containers via quadlet, one can define their containers parameters in quadlet service files, as documented [here](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html).  
+Although, a convenient tool called [podlet](https://github.com/containers/podlet) allows to automatically generate quadlet files for running containers, so you can run your container "normally" with `podman run` and then:
 
 ```bash
-mkdir -p ~/.config/containers/systemd
+mkdir -p ~/.config/containers/systemd # Ensure the required directory exists
 podlet generate container <container_name> > ~/.config/containers/systemd/<container_name>.container
-echo -e "\n[Service]\nRestart=always" >> ~/.config/containers/systemd/<container_name>.container # Required for the container to automatically restart after a crash
-echo -e "\n[Install]\nWantedBy=default.target" >> ~/.config/containers/systemd/<container_name>.container # Required for the container to auto start at boot
 systemctl --user daemon-reload
-systemctl --user start <container_name>.service
 ```
 
-You can now verify if a new image is available for every containers with the `io.containers.autoudpate` label and started via systemd:
+Then you can manage your container as a systemd service (in the user scope), for instance:
+
+```bash
+systemctl --user start <container_name>.service
+systemctl --user status <container_name>.service
+journalctl --user -ru <container_name>.service
+```
+
+To automatically restart the container after a crash, you can add the `Restart=always` parameter to a `[Service]` section (this is automatically done by `podlet` if the container was started with a defined restart policy):
+
+```bash
+echo -e "\n[Service]\nRestart=always" >> ~/.config/containers/systemd/<container_name>.container
+systemctl --user daemon-reload
+```
+
+To automatically start the container at boot of the host machine, add the `WantedBy=default.target` parameter to a `[Install]` section:
+
+```bash
+echo -e "\n[Install]\nWantedBy=default.target" >> ~/.config/containers/systemd/<container_name>.container
+systemctl --user daemon-reload
+```
+
+To enable the podman `auto-update` support for a container, add the `AutoUpdate=registry` parameter to the `[Container`] section (this is automatically done by `podlet` if the container was started with `--label io.containers.autoupdate=registry` in its `podman run` command):
+
+```bash
+sed -i '/^\[Container\]$/a AutoUpdate=registry' ~/.config/containers/systemd/<container_name>.container
+systemctl --user daemon-reload
+```
+
+You can now verify if a new image is available for every containers that have this parameter set (and that are started via quadlet / systemd):
 
 ```bash
 podman auto-update --dry-run
