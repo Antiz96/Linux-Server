@@ -107,6 +107,7 @@ To automatically restart the container after a crash, you can add the `Restart=a
 ```bash
 echo -e "\n[Service]\nRestart=always" >> ~/.config/containers/systemd/<container_name>.container
 systemctl --user daemon-reload
+systemctl --user restart <container_name>.service
 ```
 
 To automatically start the container at boot of the host machine, add the `WantedBy=default.target` parameter to a `[Install]` section:
@@ -114,6 +115,7 @@ To automatically start the container at boot of the host machine, add the `Wante
 ```bash
 echo -e "\n[Install]\nWantedBy=default.target" >> ~/.config/containers/systemd/<container_name>.container
 systemctl --user daemon-reload
+systemctl --user restart <container_name>.service
 ```
 
 To enable the podman `auto-update` support for a container, add the `AutoUpdate=registry` parameter to the `[Container`] section (this is automatically done by `podlet` if the container was started with `--label io.containers.autoupdate=registry` in its `podman run` command):
@@ -121,6 +123,7 @@ To enable the podman `auto-update` support for a container, add the `AutoUpdate=
 ```bash
 sed -i '/^\[Container\]$/a AutoUpdate=registry' ~/.config/containers/systemd/<container_name>.container
 systemctl --user daemon-reload
+systemctl --user restart <container_name>.service
 ```
 
 You can now verify if a new image is available for every containers that have this parameter set (and that are started via quadlet / systemd):
