@@ -71,7 +71,16 @@ graphroot="/path/to/datadir" # Should be writeable by the user
 
 Alternatively, set `rootless_storage_path` in `/etc/containers/storage.conf` to set the path for all rootless users.
 
-### Containers running as systemd services and podman auto-update
+### Start the podman-restart service to honor restart policies
+
+For restart policies to be honored, the `podman-restart` service should be enabled.  
+Note that this is not needed with Qualdet (see next section).
+
+```bash
+systemctl --user enable --now podman-restart.service
+```
+
+### Qualdter (containers running as systemd services) and podman auto-update
 
 To enable the auto-update support for a container, add `--label io.containers.autoupdate=registry` to its `podman run` command.
 
@@ -80,6 +89,7 @@ Once the container is running, generate a quadlet / systemd service file for it 
 ```bash
 mkdir -p ~/.config/containers/systemd
 podlet generate container <container_name> > ~/.config/containers/systemd/<container_name>.container
+echo -e "\n[Service]\nRestart=always" >> ~/.config/containers/systemd/<container_name>.container # Required for the container to automatically restart after a crash
 echo -e "\n[Install]\nWantedBy=default.target" >> ~/.config/containers/systemd/<container_name>.container # Required for the container to auto start at boot
 systemctl --user daemon-reload
 systemctl --user start <container_name>.service
