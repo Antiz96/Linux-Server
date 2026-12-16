@@ -25,12 +25,5 @@ jobs:
         working-directory: Ansible
 
       - name: Run ansible-inventory
-        run: |
-          set -o pipefail
-          ansible-inventory --list | python -c '
-          import json, sys
-          d = json.load(sys.stdin)
-          valid = bool(d.get("_meta", {}).get("hostvars") or set(d) - {"_meta", "all", "ungrouped"})
-          sys.exit(0 if valid else 1)
-          '
+        run: ANSIBLE_INVENTORY_ANY_UNPARSED_IS_FAILED=True ansible-inventory --list > /dev/null
         working-directory: Ansible
