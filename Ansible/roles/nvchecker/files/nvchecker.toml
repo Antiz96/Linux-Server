@@ -1901,6 +1901,7 @@ host = "gitlab.xfce.org"
 gitlab = "xfce/libxfce4windowing"
 prefix = "libxfce4windowing-"
 use_max_tag = true
+include_regex = "libxfce4windowing-.*"
 exclude_regex = '.*pre.*|libxfce4windowing-4\.[12][13579]\.[0-9]+'
 
 [mousepad]
