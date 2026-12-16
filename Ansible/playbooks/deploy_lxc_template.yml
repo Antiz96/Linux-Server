@@ -1,6 +1,6 @@
 ---
 - name: "Deploy LXC Template"
-  hosts: lxc_template
+  hosts: lxc_templates
   gather_facts: false
   become: true
   roles:
