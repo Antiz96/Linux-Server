@@ -25,5 +25,12 @@ jobs:
         working-directory: Ansible
 
       - name: Run ansible-inventory
-        run: error=$( { ansible-inventory --list --yaml > /dev/null; } 2>&1 ); [ -n "${error}" ] && echo "${error}" && exit 1 || exit 0
+        run: |
+          set -o pipefail
+          ansible-inventory --list | python -c '
+          import json, sys
+          d = json.load(sys.stdin)
+          valid = bool(d.get("_meta", {}).get("hostvars") or set(d) - {"_meta", "all", "ungrouped"})
+          sys.exit(0 if valid else 1)
+          '
         working-directory: Ansible
