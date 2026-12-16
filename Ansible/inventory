@@ -49,3 +49,12 @@ vps01.rc
 web01a.rc key=true
 web01b.rc key=true
 runner01.rc
+
+# Templates
+[lxc_templates]
+lxc-arch-template-core01.rc
+lxc-arch-template-core02.rc
+lxc-alpine-template-core01.rc
+lxc-alpine-template-core02.rc
+lxc-debian-template-core01.rc
+lxc-debian-template-core02.rc
