@@ -13,7 +13,7 @@ rasp01.rc
 lxc_core01
 lxc_core02
 
-[lxc_core01]
+[lxc_core01-lol]
 dns01a.rc
 dhcp01a.rc
 web01a.rc
