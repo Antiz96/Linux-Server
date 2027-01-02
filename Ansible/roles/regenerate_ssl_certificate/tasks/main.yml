@@ -97,22 +97,38 @@
   delegate_to: runner01.rc
   run_once: true
 
-- name: "Copy certificate on hosts"
-  ansible.builtin.copy:
+- name: "Read certificate"
+  ansible.builtin.slurp:
     src: "/opt/ssl/{{ domain_name }}.crt"
+  register: ssl_certificate
+  delegate_to: runner01.rc
+  run_once: true
+
+- name: "Deploy certificate on hosts"
+  ansible.builtin.copy:
+    content: "{{ ssl_certificate.content | b64decode }}"
     dest: "/opt/ssl/{{ domain_name }}.crt"
     owner: root
     group: root
     mode: "0644"
 
-- name: "Copy private key on hosts"
-  ansible.builtin.copy:
+- name: "Read private key"
+  ansible.builtin.slurp:
     src: "/opt/ssl/{{ domain_name }}.key"
+  register: ssl_private_key
+  delegate_to: runner01.rc
+  run_once: true
+  no_log: true
+
+- name: "Deploy private key on hosts"
+  ansible.builtin.copy:
+    content: "{{ ssl_private_key.content | b64decode }}"
     dest: "/opt/ssl/{{ domain_name }}.key"
     owner: root
     group: root
     mode: "0600"
   when: key | bool
+  no_log: true
 
 - name: "Reload nginx (if running)" # noqa: command-instead-of-module
   ansible.builtin.shell:
