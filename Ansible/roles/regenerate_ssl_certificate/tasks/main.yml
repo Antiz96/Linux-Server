@@ -11,14 +11,14 @@
     cmd: openssl genrsa -out /opt/ssl/{{ domain_name }}.key 4096
   register: regenerate_key
   changed_when: true
-  delegate_to: localhost
+  delegate_to: runner01.rc
   run_once: true
 
 - name: "Show errors when regenerating private key (if there are)"
   ansible.builtin.debug:
     msg: "{{ regenerate_key.stderr_lines }}"
   when: regenerate_key.stderr_lines | length > 0
-  delegate_to: localhost
+  delegate_to: runner01.rc
   run_once: true
 
 - name: "Regenerate CSR"
@@ -26,7 +26,7 @@
     cmd: openssl req -new -key /opt/ssl/{{ domain_name }}.key -out /opt/ssl/{{ domain_name }}.csr -subj "/C={{ country }}/ST={{ state }}/L={{ locality }}/O={{ organisation }}/OU={{ organisation_unit }}/CN=*.{{ domain_name }}/emailAddress={{ email_address }}" -addext "subjectAltName=DNS:*.{{ domain_name }},DNS:{{ domain_name }}"
   register: regenerate_csr
   changed_when: true
-  delegate_to: localhost
+  delegate_to: runner01.rc
   run_once: true
   no_log: true
 
@@ -34,7 +34,7 @@
   ansible.builtin.debug:
     msg: "{{ regenerate_csr.stderr_lines }}"
   when: regenerate_csr.stderr_lines | length > 0
-  delegate_to: localhost
+  delegate_to: runner01.rc
   run_once: true
 
 - name: "Regenerate self-signed certificate"
@@ -42,14 +42,14 @@
     cmd: openssl x509 -signkey /opt/ssl/{{ domain_name }}.key -in /opt/ssl/{{ domain_name }}.csr -req -copy_extensions copy -days {{ days }} -out /opt/ssl/{{ domain_name }}.crt
   register: regenerate_certificate
   changed_when: true
-  delegate_to: localhost
+  delegate_to: runner01.rc
   run_once: true
 
 - name: "Show errors when regenerating certificate (if there are)"
   ansible.builtin.debug:
     msg: "{{ regenerate_certificate.stderr_lines }}"
   when: regenerate_certificate.stderr_lines | length > 0
-  delegate_to: localhost
+  delegate_to: runner01.rc
   run_once: true
 
 - name: "Get private key modulus"
@@ -57,14 +57,14 @@
     cmd: openssl rsa -modulus -noout -in /opt/ssl/{{ domain_name }}.key
   register: key_modulus
   changed_when: false
-  delegate_to: localhost
+  delegate_to: runner01.rc
   run_once: true
 
 - name: "Show private key modulus"
   ansible.builtin.debug:
     msg: "{{ key_modulus.stdout_lines }}"
   when: key_modulus.stdout_lines | length > 0
-  delegate_to: localhost
+  delegate_to: runner01.rc
   run_once: true
 
 - name: "Get certificate modulus"
@@ -72,14 +72,14 @@
     cmd: openssl x509 -modulus -noout -in /opt/ssl/{{ domain_name }}.crt
   register: certificate_modulus
   changed_when: false
-  delegate_to: localhost
+  delegate_to: runner01.rc
   run_once: true
 
 - name: "Show certificate modulus"
   ansible.builtin.debug:
     msg: "{{ certificate_modulus.stdout_lines }}"
   when: certificate_modulus.stdout_lines | length > 0
-  delegate_to: localhost
+  delegate_to: runner01.rc
   run_once: true
 
 - name: "Get certificate expiration date"
@@ -87,14 +87,14 @@
     cmd: openssl x509 -enddate -noout -in /opt/ssl/{{ domain_name }}.crt
   register: certificate_exp
   changed_when: false
-  delegate_to: localhost
+  delegate_to: runner01.rc
   run_once: true
 
 - name: "Show certificate expiration date"
   ansible.builtin.debug:
     msg: "{{ certificate_exp.stdout_lines }}"
   when: certificate_exp.stdout_lines | length > 0
-  delegate_to: localhost
+  delegate_to: runner01.rc
   run_once: true
 
 - name: "Copy certificate on hosts"
@@ -124,6 +124,6 @@
   ansible.builtin.shell:
     cmd: set -o pipefail && echo -e "Subject:{{ domain_name }} SSL Cert Regenerated\n\nThe {{ domain_name }} wildcard SSL certificate has been regenerated and deployed." | sendmail {{ email_address }}
   changed_when: true
-  delegate_to: localhost
+  delegate_to: runner01.rc
   run_once: true
   no_log: true
